@@ -1,11 +1,15 @@
-require('@nomiclabs/hardhat-waffle');
+require("@nomiclabs/hardhat-waffle");
+require("dotenv").config();
+
+const { SEPOLIA_RPC_URL, PRIVATE_KEY } = process.env;
 
 module.exports = {
-  solidity: '0.8.0',
+  solidity: "0.8.0",
   networks: {
-    ropsten: {
-      url: 'https://eth-ropsten.alchemyapi......',
-      accounts: [ 'privatekeyredacted' ]
-    }
-  }
-}
+    hardhat: {},
+    sepolia: {
+      url: SEPOLIA_RPC_URL || "",
+      accounts: PRIVATE_KEY ? [PRIVATE_KEY.startsWith("0x") ? PRIVATE_KEY : `0x${PRIVATE_KEY}`] : [],
+    },
+  },
+};

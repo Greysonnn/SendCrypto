@@ -2,8 +2,8 @@ import { Navbar, Welcome, Footer, Services, Transactions } from './components';
 
 const App = () => {
   return (
-    <div className="min-h-screen">
-      <div className='gradient-bg-welcome'>
+    <div className="min-h-screen flex flex-col">
+      <div className="page-gradient flex-1">
         <Navbar />
         <Welcome />
       </div>
@@ -11,7 +11,7 @@ const App = () => {
       <Transactions />
       <Footer />
     </div>
-  )
-}
+  );
+};
 
 export default App;

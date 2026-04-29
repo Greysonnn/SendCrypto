@@ -1,63 +1,102 @@
-import React, { useContext } from "react ";
+import React, { useContext } from "react";
+import { BiLinkExternal } from "react-icons/bi";
 
 import { TransactionContext } from "../context/TransactionContext";
-
-import dummyData from "../utils/dummyData";
 import { shortenAddress } from "../utils/shortenAddress";
+import { EXPLORER_ADDRESS_BASE } from "../utils/network";
+import { isContractConfigured } from "../utils/constants";
 
-const TransactionCard = ({addressTo, addressFrom, timestamp, message, keyword, amount, url}) => {
-    return (
-        <div className="bg-[#181918] m-4 flex flex-1
-            2xl:min-w-[450px]
-            2xl:max-w-[500px]
-            sm:min-w-[270px]
-            sm:max-w-[300px]
-            flex-col p-3 rounded-md hover:shadow-2xl
-        ">
-            <div className="flex flex-col  items-center w-full mt-3">
-                <div className="w-full mb-6 p-2">
-                    <a href={`https://ropsten.etherscan.io/address/${addressFrom}`} target="_blank" rel="noopener noreferrer">
-                        <p className="text-white text-base hover:text-[#49bce6]">From: {shortenAddress(addressFrom)}</p>
-                    </a>
-                    <a href={`https://ropsten.etherscan.io/address/${addressTo}`} target="_blank" rel="noopener noreferrer">
-                        <p className="text-white text-base hover:text-[#49bce6]">To: {shortenAddress(addressTo)}</p>
-                    </a>
-                    <p className="text-white text-base">Amount: {amount} ETH</p>
-                    {message && (
-                        <>
-                            <br />
-                            <p className="text-white text-base">Message: {message}</p>
-                        </>
-                    )}
-
-                        <div className="bg-black p-3 px-5 w-max rounded-xl mt-5 shadow-2xl">
-                            <p className="text-[#37c7da] font-bold ">{timestamp}</p>
-                        </div>
-
-                </div>
-            </div>
+const TransactionCard = ({ addressTo, addressFrom, timestamp, message, keyword, amount }) => {
+  return (
+    <article
+      className="m-3 flex flex-1 flex-col p-4 sm:p-5 rounded-2xl min-w-[min(100%,280px)] max-w-md
+        bg-surface-raised/80 border border-white/10 shadow-card
+        transition hover:border-white/15 hover:-translate-y-0.5"
+    >
+      <div className="flex flex-col w-full gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Transaction</span>
+          <a
+            href={`${EXPLORER_ADDRESS_BASE}/${addressFrom}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-brand-400/90 hover:text-brand-300 text-xs font-medium inline-flex items-center gap-0.5"
+          >
+            Explorer
+            <BiLinkExternal className="text-sm" aria-hidden />
+          </a>
         </div>
-    )
-}
+        <a
+          href={`${EXPLORER_ADDRESS_BASE}/${addressFrom}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-sm text-zinc-200 hover:text-white transition"
+        >
+          From: {shortenAddress(addressFrom)}
+        </a>
+        <a
+          href={`${EXPLORER_ADDRESS_BASE}/${addressTo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-sm text-zinc-200 hover:text-white transition"
+        >
+          To: {shortenAddress(addressTo)}
+        </a>
+        <p className="text-sm text-zinc-300">
+          <span className="text-zinc-500">Amount</span>{" "}
+          <span className="text-white font-medium tabular-nums">{amount} ETH</span>
+        </p>
+        {message && <p className="text-sm text-zinc-400 border-t border-white/5 pt-3">{message}</p>}
+        {keyword && (
+          <a
+            href={`https://giphy.com/search/${encodeURIComponent(keyword)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-brand-400/90 hover:text-brand-300 inline-flex items-center gap-1 w-fit"
+          >
+            GIF: {keyword}
+            <BiLinkExternal className="text-sm" />
+          </a>
+        )}
+
+        <div className="mt-1 rounded-xl bg-black/30 border border-white/5 px-3 py-2 w-fit">
+          <p className="text-xs font-mono text-brand-300/95">{timestamp}</p>
+        </div>
+      </div>
+    </article>
+  );
+};
 
 const Transactions = () => {
-    const { currentAccount } = useContext(TransactionContext);
-    return (
-        <div className="flex w-full justify-center items-center 2xl:px-20 gradient-bg-transactions">
-            <div className="flex flex-col md:p-12 py-12 px-4">
-                {currentAccount ? (
-                    <h3 className="text-white text-3xl text-center my-2">Recent Transactions</h3>
-                ) : (
-                    <h3 className="text-white text-3xl text-center my-2">Connect Wallet To See Recent Transactions</h3>
-                )}
-                <div className="flex flex-wrap justify-center items-center mt-10">
-                    {dummyData.reverse().map((transaction, i) => (
-                        <TransactionCard key={i} {...transaction} />
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
-}
+  const { currentAccount, transactions } = useContext(TransactionContext);
+  if (!isContractConfigured) {
+    return null;
+  }
+
+  const hasReal = currentAccount && transactions && transactions.length > 0;
+  return (
+    <section className="w-full page-gradient-mid border-t border-white/5">
+      <div className="max-w-7xl mx-auto flex flex-col py-16 md:py-20 px-4 sm:px-6">
+        {currentAccount ? (
+          <h2 className="text-2xl sm:text-3xl font-semibold text-center text-white tracking-tight">Recent activity</h2>
+        ) : (
+          <h2 className="text-2xl sm:text-3xl font-semibold text-center text-zinc-300 tracking-tight">Connect to view activity</h2>
+        )}
+
+        {currentAccount && !hasReal && (
+          <p className="text-center text-sm text-zinc-500 mt-6">No activity yet.</p>
+        )}
+
+        {hasReal && (
+          <div className="flex flex-wrap justify-center items-stretch mt-10 gap-1">
+            {[...transactions].reverse().map((tx, i) => (
+              <TransactionCard key={`${tx.timestamp}-${i}`} {...tx} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
 
 export default Transactions;
