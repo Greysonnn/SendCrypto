@@ -1,134 +1,178 @@
-import React, { useContext } from 'react';
-import { AiFillPlayCircle } from "react-icons/ai";
+import React, { useContext } from "react";
+import { HiArrowRight } from "react-icons/hi";
 import { SiEthereum } from "react-icons/si";
-import { BsInfoCircle } from "react-icons/bs";
 
 import { TransactionContext } from "../context/TransactionContext";
 import { Loader } from "./";
-import { shortenAddress } from '../utils/shortenAddress';
+import { shortenAddress } from "../utils/shortenAddress";
+import { isContractConfigured } from "../utils/constants";
 
-const commonStyles =
-  "min-h-[70px] sm:px-0 px-2 sm:min-w-[120px] flex justify-center items-center border-[0.5px] border-gray-400 text-sm font-light text-white";
+const features = ["Reliability", "Security", "Ethereum", "Web 3.0", "Low fees", "On-chain proof"];
 
-const Input = ({ placeholder, name, type, value, handleChange }) => (
-  <input
-    placeholder={placeholder}
-    type={type}
-    step="0.0001"
-    value={value}
-    onChange={(e) => handleChange(e, name)}
-    className="my-2 w-full rounded-sm p-2 outline-none bg-transparent text-white border-none text-sm white-glassmorphism"
-  />
+const Input = ({ label, placeholder, name, type, value, handleChange }) => (
+  <label className="block w-full text-left group">
+    <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500 group-focus-within:text-brand-400/90 transition">
+      {label}
+    </span>
+    <input
+      placeholder={placeholder}
+      type={type}
+      step="0.0001"
+      value={value}
+      onChange={(e) => handleChange(e, name)}
+      className="mt-1.5 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-100
+        placeholder:text-zinc-500 shadow-sm transition
+        focus:border-brand-400/40 focus:ring-2 focus:ring-brand-400/20 focus:outline-none"
+    />
+  </label>
 );
 
 const Welcome = () => {
-  const { connectWallet, currentAccount, formData, sendTransaction, handleChange, isLoading } = useContext(TransactionContext);
+  const { connectWallet, currentAccount, formData, sendTransaction, handleChange, isLoading } = useContext(
+    TransactionContext
+  );
 
-
-const handleSubmit = (e) => {
-  const {addressTo, amount, keyword, message} = formData;
-  e.preventDefault();
-
-  if(!addressTo || !amount || !keyword || !message) return;
-
-  sendTransaction();
-}
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const { addressTo, amount, keyword, message } = formData;
+    if (!addressTo || !amount || !keyword || !message) {
+      window.alert("Please fill in all fields (address, amount, keyword, message).");
+      return;
+    }
+    void sendTransaction();
+  };
 
   return (
-    <div className="flex w-full justify-center items-center">
-      <div className="flex mf:flex-row flex-col items-start justify-between md:p-20 py-12 px-4">
-        <div className="flex flex-1 justify-start items-start flex-col mf:mr-10">
-          <h1 className="text-3xl sm:text-5xl text-white py-1">
-            Send Crypto <br /> around the world.
+    <section className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pb-16 pt-4 md:pt-8 md:pb-24">
+      <div className="flex flex-col mf:flex-row mf:items-stretch items-center justify-between gap-10 md:gap-14">
+        <div className="flex-1 w-full text-left animate-fade-in">
+          {isContractConfigured && (
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400/50" />
+              Ready
+            </p>
+          )}
+          <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-semibold leading-[1.1] tracking-tight text-white">
+            Send crypto
+            <br />
+            <span className="text-zinc-400">with clarity</span>
           </h1>
-          <p className="text-left text-light mt-5 text-white font-light md:w-9/12 w-11/12 text-base">
-            Discover the power of crypto. Buy and sell cryptocurrencies easily
-            on Send Crypto. Ropsten Test Network*
+          <p className="mt-4 max-w-lg text-base sm:text-lg font-normal text-zinc-400 leading-relaxed">
+            {isContractConfigured
+              ? "Transfer ETH and keep a simple on-chain record. Connect your wallet to continue."
+              : "Connect your wallet to send and sign transactions in your browser."}
           </p>
+
           {!currentAccount && (
             <button
-            type="button"
-            onClick={connectWallet}
-            className="flex flex-row justify-center items-center my-5 p-3 rounded-full cursor-pointer bg-gradient-to-r from-blue-300 to-blue-500 hover:from-sky-400 hover:via-rose-400 hover:to-lime-400"
-          >
-            <AiFillPlayCircle className="text-white mr-2" />
-            <p className="text-white text-base font-semibold">Connect Wallet</p>
-          </button>
+              type="button"
+              onClick={connectWallet}
+              className="mt-8 inline-flex items-center gap-2 rounded-full pl-4 pr-5 py-3 text-sm font-semibold
+                text-slate-950 bg-gradient-to-r from-brand-300 to-brand-500
+                shadow-glow transition hover:brightness-105 hover:shadow-glow
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080c]"
+            >
+              <SiEthereum className="text-lg" aria-hidden />
+              Connect wallet
+              <HiArrowRight className="text-base opacity-80" />
+            </button>
           )}
 
-          <div className="grid sm:grid-cols-3 grid-cols-2 w-full mt-10">
-            <div className={`rounded-tl-2xl ${commonStyles}`}>Reliability</div>
-            <div className={commonStyles}>Security</div>
-            <div className={`sm:rounded-tr-2xl ${commonStyles}`}>Ethereum</div>
-            <div className={`sm:rounded-bl-2xl ${commonStyles}`}>Web 3.0</div>
-            <div className={commonStyles}>Low fees</div>
-            <div className={`rounded-br-2xl ${commonStyles}`}>Blockchain</div>
+          <div className="mt-12 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 max-w-xl">
+            {features.map((label) => (
+              <div
+                key={label}
+                className="min-h-[64px] sm:min-h-[72px] flex items-center justify-center rounded-xl border border-white/10
+                  bg-white/[0.02] text-xs sm:text-sm font-medium text-zinc-300
+                  transition hover:border-white/20 hover:bg-white/[0.05]"
+              >
+                {label}
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="flex flex-col flex-1 items-center justify-start w-full mf:mt-0 mt-10">
-          <div className="p-3 flex justify-end items-start flex-col rounded-xl h-40 sm:w-72 w-full my-5 eth-card .white-glassmorphism">
-            <div className="flex justify-between flex-col w-full h-full">
-              <div className="flex justify-between items-start">
-                <div className="w-10 h-10 rounded-full border-2 border-white flex justify-center items-center">
-                  <SiEthereum fontSize={21} color="#fff" />
-                </div>
-                <BsInfoCircle fontSize={17} color="#fff" />
+        <div className="w-full max-w-md mf:max-w-lg flex flex-col items-stretch gap-5">
+          <div
+            className="eth-card-modern relative h-40 sm:h-44 rounded-2xl p-5 sm:p-6 flex flex-col justify-between
+              text-white border border-white/10 shadow-card"
+          >
+            <div className="relative z-10 flex justify-between items-start">
+              <div className="w-10 h-10 rounded-full border border-white/20 bg-white/10 flex items-center justify-center">
+                <SiEthereum className="text-xl" aria-hidden />
               </div>
-              <div>
-                <p className="text-white font-light text-sm">{shortenAddress(currentAccount)}</p>
-                <p className="text-white font-semibold text-lg mt-1">
-                  Ethereum
-                </p>
-              </div>
+              {isContractConfigured && (
+                <span className="text-[10px] uppercase tracking-widest text-white/60">Testnet</span>
+              )}
+            </div>
+            <div className="relative z-10">
+              <p className="font-mono text-sm text-white/90 tracking-wide">
+                {currentAccount ? shortenAddress(currentAccount) : "Not connected"}
+              </p>
+              {isContractConfigured && <p className="text-lg font-semibold mt-0.5">Sepolia</p>}
             </div>
           </div>
 
-          <div className="p-5 sm:w-96 w-full flex flex-col justify-start items-center blue-glassmorphism">
-            <Input
-              placeholder="Address To"
-              name="addressTo"
-              type="text"
-              handleChange={handleChange}
-            />
-            <Input
-              placeholder="Amount (ETH)"
-              name="amount"
-              type="number"
-              handleChange={handleChange}
-            />
-            <Input
-              placeholder="Keyword (GIF)"
-              name="keyword"
-              type="text"
-              handleChange={handleChange}
-            />
-            <Input
-              placeholder="Message"
-              name="message"
-              type="text"
-              handleChange={handleChange}
-            />
+          <div className="glass-form p-5 sm:p-6 w-full">
+            <h2 className="text-lg font-semibold text-white mb-1">Send</h2>
+            <p className="text-xs text-zinc-500 mb-5">All fields are required to submit.</p>
+            <div className="flex flex-col gap-3.5">
+              <Input
+                label="To address"
+                placeholder="0x…"
+                name="addressTo"
+                type="text"
+                value={formData.addressTo}
+                handleChange={handleChange}
+              />
+              <Input
+                label="Amount (ETH)"
+                placeholder="0.0"
+                name="amount"
+                type="number"
+                value={formData.amount}
+                handleChange={handleChange}
+              />
+              <Input
+                label="Keyword (GIF search)"
+                placeholder="e.g. success"
+                name="keyword"
+                type="text"
+                value={formData.keyword}
+                handleChange={handleChange}
+              />
+              <Input
+                label="Message"
+                placeholder="A short note"
+                name="message"
+                type="text"
+                value={formData.message}
+                handleChange={handleChange}
+              />
+            </div>
 
-            <div className="h-[1px] w-full bg-gray-400 my-2" />
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent my-5" />
 
             {isLoading ? (
-              <Loader />
+              <div className="py-2">
+                <Loader />
+              </div>
             ) : (
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="text-white w-full mt-10 mb-5 border-[1px] p-2 border-[#3d4f7c] hover:bg-[#3d4f7c] rounded-full cursor-pointer"
+                className="w-full rounded-xl py-3 text-sm font-semibold text-slate-950
+                  bg-gradient-to-r from-violet-500/90 to-brand-500/95
+                  shadow-glow-violet transition hover:brightness-110
+                  focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/50"
               >
-                Send Now
+                Send now
               </button>
             )}
-
           </div>
-
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 
